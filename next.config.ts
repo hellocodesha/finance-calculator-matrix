@@ -13,8 +13,6 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {
-        cacheComponents: true,
-        partialPrefetching: true,
         async redirects() {
           return [
             { source: "/mortgage", destination: "/fangdai", permanent: true },

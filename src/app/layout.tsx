@@ -1,35 +1,21 @@
 import type { Metadata, Viewport } from "next";
+import { AdSenseScript } from "@/components/AdSenseScript";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { adsenseClient } from "@/lib/ads";
 import { siteConfig } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: "金融计算器矩阵｜房贷、个税、工资与复利",
-    template: "%s｜金融计算器矩阵",
-  },
+  metadataBase: new URL(process.env.GITHUB_PAGES === "1" ? "https://hellocodesha.github.io/finance-calculator-matrix/" : siteConfig.url),
+  title: { default: siteConfig.title, template: "%s｜金融计算器矩阵" },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  keywords: [
-    "房贷计算器",
-    "个税计算器",
-    "工资计算器",
-    "复利计算器",
-    "贷款对比",
-    "提前还贷",
-  ],
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    locale: siteConfig.locale,
-    siteName: siteConfig.name,
-    title: "金融计算器矩阵｜房贷、个税、工资与复利",
-    description: siteConfig.description,
-    url: "/",
-  },
-  robots: { index: true, follow: true },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
+  verification: process.env.VERCEL_ENV === "production" ? {
+    google: "csCslCIY9eeA0_ZmssjBaZgUvW2knGzWQJCQgqZ7ewE",
+  } : undefined,
+  ...(adsenseClient ? { other: { "google-adsense-account": adsenseClient } } : {}),
   formatDetection: {
     telephone: false,
     email: false,
@@ -47,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="zh-CN" className="h-full antialiased">
       <body className="flex min-h-full flex-col">
+        <AdSenseScript />
         <SiteHeader />
         {children}
         <SiteFooter />

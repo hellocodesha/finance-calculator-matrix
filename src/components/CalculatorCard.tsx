@@ -20,9 +20,9 @@ export function CalculatorCard({ tool, index }: CalculatorCardProps) {
         </span>
         <span className="text-xs text-muted">{tool.category}</span>
       </div>
-      <h2 className="mt-4 text-xl font-semibold tracking-tight text-ink">
+      <h3 className="mt-4 text-xl font-semibold tracking-tight text-ink">
         {tool.name}
-      </h2>
+      </h3>
       <p className="mt-2 flex-1 text-sm leading-6 text-muted">{tool.blurb}</p>
       <span className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-ink px-4 text-sm font-medium text-paper transition-colors group-hover:bg-cinnabar">
         进入计算

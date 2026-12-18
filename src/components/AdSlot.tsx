@@ -1,27 +1,24 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { adsenseClient, adsenseSlotId } from "@/lib/ads";
 import type { AdSlotName } from "@/lib/site";
 
-const slotCopy: Record<
-  AdSlotName,
-  { label: string; size: string; className: string }
-> = {
+const slotCopy: Record<AdSlotName, { label: string; className: string }> = {
   banner: {
     label: "顶部横幅",
-    size: "自适应 · 建议 320×100 / 728×90",
     className: "min-h-24 sm:min-h-[6.25rem]",
   },
   sidebar: {
     label: "侧边栏",
-    size: "建议 300×250",
     className: "min-h-64",
   },
   "in-content": {
     label: "内容中",
-    size: "自适应 · 建议 336×280",
     className: "min-h-28",
   },
   bottom: {
     label: "底部横幅",
-    size: "自适应 · 建议 320×100 / 728×90",
     className: "min-h-24 sm:min-h-[6.25rem]",
   },
 };
@@ -31,20 +28,43 @@ type AdSlotProps = {
   className?: string;
 };
 
+declare global {
+  interface Window {
+    adsbygoogle?: Record<string, unknown>[];
+  }
+}
+
 export function AdSlot({ name, className }: AdSlotProps) {
   const slot = slotCopy[name];
+  const slotId = adsenseSlotId(name);
+  const adRef = useRef<HTMLModElement>(null);
+  const active = Boolean(adsenseClient && slotId);
 
-  return (
-    <aside
-      aria-label={`广告位：${slot.label}`}
-      data-ad-slot={name}
-      className={`flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-card px-4 py-4 text-center ${slot.className} ${className ?? ""}`}
-    >
-      <p className="text-[11px] font-medium tracking-[0.18em] text-muted">
-        广告位
-      </p>
-      <p className="mt-1 text-sm text-ink">{slot.label}</p>
-      <p className="mt-1 text-xs text-muted">{slot.size}</p>
-    </aside>
-  );
+  useEffect(() => {
+    const element = adRef.current;
+    if (!active || !element || element.dataset.adsbygoogleStatus) return;
+    try {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch {
+      // 开发环境重复挂载时，AdSense 会拒绝第二次 push。
+    }
+  }, [active]);
+
+  if (active) {
+    return (
+      <aside aria-label={`广告：${slot.label}`} className={className}>
+        <ins
+          ref={adRef}
+          className={`adsbygoogle block overflow-hidden ${slot.className}`}
+          style={{ display: "block" }}
+          data-ad-client={adsenseClient}
+          data-ad-slot={slotId}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </aside>
+    );
+  }
+
+  return null;
 }

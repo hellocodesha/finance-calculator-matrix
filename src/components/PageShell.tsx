@@ -1,30 +1,21 @@
 import type { ReactNode } from "react";
 import { AdSlot } from "@/components/AdSlot";
+import { adsenseClient, adsenseSlotId } from "@/lib/ads";
 
-type PageShellProps = {
-  children: ReactNode;
-  after?: ReactNode;
-};
-
-export function PageShell({ children, after }: PageShellProps) {
+export function PageShell({ children, after }: { children: ReactNode; after?: ReactNode }) {
+  const sidebar = adsenseClient && adsenseSlotId("sidebar");
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <AdSlot name="banner" />
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
+    <div className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+      <AdSlot name="banner" className="mb-6" />
+      <div className={sidebar ? "grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]" : ""}>
         <div className="min-w-0">
           {children}
-          <div className="mt-8">
-            <AdSlot name="in-content" />
-          </div>
-          {after ? <div className="mt-8 grid gap-8">{after}</div> : null}
+          <AdSlot name="in-content" className="mt-8" />
+          {after && <div className="mt-9 grid gap-9">{after}</div>}
         </div>
-        <div className="lg:sticky lg:top-20">
-          <AdSlot name="sidebar" />
-        </div>
+        {sidebar && <AdSlot name="sidebar" className="lg:sticky lg:top-20" />}
       </div>
-      <div className="mt-8">
-        <AdSlot name="bottom" />
-      </div>
+      <AdSlot name="bottom" className="mt-8" />
     </div>
   );
 }

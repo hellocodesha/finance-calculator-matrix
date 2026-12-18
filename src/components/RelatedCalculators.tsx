@@ -18,9 +18,8 @@ export function RelatedCalculators({ slug }: RelatedCalculatorsProps) {
   return (
     <section aria-labelledby="related-tools">
       <h2 id="related-tools" className="text-lg font-semibold text-ink">
-        相关计算器推荐
+        相关计算器
       </h2>
-      <p className="mt-1 text-sm text-muted">同一类的放在前面，也可以直接去算别的。</p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2">
         {others.map((item) => (
           <li key={item.slug}>

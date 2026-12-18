@@ -6,15 +6,17 @@ export function websiteJsonLd() {
     "@graph": [
       {
         "@type": "WebSite",
+        "@id": absoluteUrl("/#website"),
         name: siteConfig.name,
-        url: siteConfig.url,
+        url: absoluteUrl(),
         description: siteConfig.description,
         inLanguage: "zh-CN",
       },
       {
         "@type": "CollectionPage",
+        isPartOf: { "@id": absoluteUrl("/#website") },
         name: siteConfig.name,
-        url: siteConfig.url,
+        url: absoluteUrl(),
         description: siteConfig.description,
         inLanguage: "zh-CN",
         mainEntity: {
@@ -37,7 +39,18 @@ export function toolJsonLd(tool: Calculator) {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": "WebPage",
+        "@id": absoluteUrl(tool.href),
+        name: tool.title,
+        url: absoluteUrl(tool.href),
+        inLanguage: "zh-CN",
+        isPartOf: { "@id": absoluteUrl("/#website") },
+        mainEntity: { "@id": absoluteUrl(tool.href + "#calculator") },
+        breadcrumb: { "@id": absoluteUrl(tool.href + "#breadcrumbs") },
+      },
+      {
         "@type": "WebApplication",
+        "@id": absoluteUrl(tool.href + "#calculator"),
         name: tool.name,
         url: absoluteUrl(tool.href),
         description: tool.description,
@@ -54,12 +67,13 @@ export function toolJsonLd(tool: Calculator) {
       },
       {
         "@type": "BreadcrumbList",
+        "@id": absoluteUrl(tool.href + "#breadcrumbs"),
         itemListElement: [
           {
             "@type": "ListItem",
             position: 1,
             name: "首页",
-            item: siteConfig.url,
+            item: absoluteUrl(),
           },
           {
             "@type": "ListItem",

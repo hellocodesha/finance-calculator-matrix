@@ -14,7 +14,7 @@ export function ToolBrowser() {
     const keyword = query.trim().toLowerCase();
     return calculators.filter((tool) => {
       const inCategory = category === "全部" || tool.category === category;
-      const haystack = `${tool.name} ${tool.blurb} ${tool.category}`.toLowerCase();
+      const haystack = `${tool.name} ${tool.title} ${tool.description} ${tool.blurb} ${tool.category}`.toLowerCase();
       return inCategory && (keyword === "" || haystack.includes(keyword));
     });
   }, [query, category]);

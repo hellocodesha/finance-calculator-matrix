@@ -1,11 +1,14 @@
-import type { Metadata } from "next";
 import { ToolPage } from "@/components/ToolPage";
+import { LoanComparison } from "@/components/LoanComparison";
 import { getCalculator, toolMetadata } from "@/lib/site";
 
 const tool = getCalculator("loan-compare");
+export const metadata = toolMetadata(tool);
 
-export const metadata: Metadata = toolMetadata(tool);
-
-export default function LoanComparePage() {
-  return <ToolPage tool={tool} />;
+export default function Page() {
+  return (
+    <ToolPage tool={tool}>
+      <LoanComparison />
+    </ToolPage>
+  );
 }

@@ -293,12 +293,7 @@ export function FangdaiCalculator() {
             )}
 
             <p className="mt-3 text-xs leading-5 text-muted">
-              {parsed.ok
-                ? parsed.years > 5
-                  ? "当前年限超过 5 年，银行一般参考 5 年期以上 LPR。"
-                  : "当前年限在 5 年及以内，银行一般参考 1 年期 LPR。"
-                : "超过 5 年的商业房贷一般参考 5 年期以上 LPR，5 年及以内一般参考 1 年期 LPR。"}
-              加点在重定价日可能调整。本页按现在的执行利率测算整个期限，不会自动改用以后公布的新利率。
+              请按贷款合同填写利率品种和加减基点。试算期间利率保持不变，未来重定价后的实际月供可能不同。
               {parsed.ok && rateMode === "lpr"
                 ? ` 当前执行利率 ${formatRate(parsed.annualRate)}%。`
                 : ""}

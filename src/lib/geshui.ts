@@ -259,3 +259,27 @@ export function annualNetYuan(result: GeshuiResult, taxYuan: number): number {
     taxYuan
   );
 }
+
+// All amounts passed to the solver are monthly, in yuan. Search whole cents
+// for the smallest gross salary meeting the requested annual take-home pay.
+export function salaryEstimate(amount: number, social: number, fund: number, special: number, reverse: boolean) {
+  if ([amount, social, fund, special].some(x => !Number.isFinite(x) || x < 0 || x > 10_000_000)) return null;
+  const paid = toCents(social) + toCents(fund);
+  const calc = (gross: number) => {
+    const tax = calculateGeshui({
+      monthlySalaryYuan: toYuan(gross), monthlyInsuranceYuan: toYuan(paid),
+      monthlySpecialYuan: special, annualBonusYuan: 0,
+    }).salaryTax.taxYuan;
+    const annualNet = (gross - paid) * 12 - toCents(tax);
+    return { gross: toYuan(gross), annualNet: toYuan(annualNet), tax, monthlyNet: toYuan(annualNet) / 12 };
+  };
+  if (!reverse) return toCents(amount) < paid ? null : calc(toCents(amount));
+  let min = paid;
+  let max = paid + toCents(amount) * 2 + 1;
+  while (min < max) {
+    const mid = Math.floor((min + max) / 2);
+    if (toCents(calc(mid).annualNet) < toCents(amount) * 12) min = mid + 1;
+    else max = mid;
+  }
+  return calc(min);
+}

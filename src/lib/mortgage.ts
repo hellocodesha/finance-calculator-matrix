@@ -100,3 +100,36 @@ export function calculateMortgage(input: MortgageInput): MortgageResult | null {
         : 0,
   };
 }
+
+// Compare schedules just after a regular payment. Cash flows use integer cents.
+export function prepay(balance: number, months: number, annualRate: number, amount: number) {
+  if (![balance, annualRate, amount].every(Number.isFinite) || !Number.isInteger(months)
+    || balance <= 0 || balance > 1e9 || amount < 0 || amount > balance
+    || months < 1 || months > 360 || annualRate < 0 || annualRate > 36) return null;
+  const rate = annualRate / 1200;
+  const principal = Math.round(balance * 100);
+  const remaining = principal - Math.round(amount * 100);
+  const factor = rate === 0 ? 1 / months : rate / -Math.expm1(-months * Math.log1p(rate));
+  const schedule = (start: number, due: number) => {
+    let debt = start;
+    let interest = 0;
+    let count = 0;
+    let first = 0;
+    while (debt > 0 && count < months) {
+      const charge = Math.round(debt * rate);
+      const payment = count === months - 1 ? debt + charge : Math.min(debt + charge, due);
+      if (payment <= charge) return null;
+      if (!count) first = payment;
+      debt -= payment - charge;
+      interest += charge;
+      count++;
+    }
+    return { count, interest, first };
+  };
+  const due = Math.round(principal * factor);
+  const original = schedule(principal, due);
+  const reduced = schedule(remaining, Math.round(remaining * factor));
+  const shorter = schedule(remaining, due);
+  if (!principal || !original || !reduced || !shorter) return null;
+  return { original, reduced, shorter, remaining };
+}

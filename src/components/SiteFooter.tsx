@@ -12,9 +12,14 @@ export function SiteFooter() {
           <p className="mt-2 text-sm leading-6 text-muted">
             房贷、个税、工资、复利和贷款试算。数字在浏览器里计算，不上传金额。
           </p>
-          <Link href="/ditu" className="mt-3 inline-flex text-sm text-ink hover:text-cinnabar">
-            站点地图
-          </Link>
+          <p className="mt-3 flex gap-4 text-sm">
+            <Link href="/ditu" className="text-ink hover:text-cinnabar">
+              站点地图
+            </Link>
+            <Link href="/yinsi" className="text-ink hover:text-cinnabar">
+              隐私说明
+            </Link>
+          </p>
         </div>
         <nav aria-label="页脚" className="grid gap-6 sm:grid-cols-3">
           {categories.map((category) => (

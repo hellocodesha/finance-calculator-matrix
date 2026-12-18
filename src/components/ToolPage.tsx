@@ -1,45 +1,47 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { PageShell } from "@/components/PageShell";
 import { RelatedCalculators } from "@/components/RelatedCalculators";
 import { toolJsonLd } from "@/lib/structured-data";
+import { guides } from "@/lib/guides";
 import type { Calculator } from "@/lib/site";
 
-type ToolPageProps = {
-  tool: Calculator;
-};
-
-export function ToolPage({ tool }: ToolPageProps) {
+export function ToolPage({ tool, children }: { tool: Calculator; children: ReactNode }) {
+  const guide = guides[tool.slug];
   return (
     <main>
       <JsonLd data={toolJsonLd(tool)} />
-      <PageShell
-        after={<RelatedCalculators slug={tool.slug} />}
-      >
-        <article>
-          <nav aria-label="面包屑" className="text-sm text-muted">
-            <Link href="/" className="hover:text-ink">
-              首页
-            </Link>
-            <span aria-hidden="true" className="px-1.5">
-              /
-            </span>
-            <span className="text-ink">{tool.name}</span>
-          </nav>
-          <p className="mt-4 text-xs tracking-[0.16em] text-cinnabar">{tool.category}</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-            {tool.name}
-          </h1>
-          <p className="mt-3 max-w-2xl text-base leading-7 text-muted">{tool.description}</p>
-          <section
-            aria-label="计算区域"
-            className="mt-6 rounded-2xl border border-line bg-card p-5 sm:p-6"
-          >
-            <h2 className="text-lg font-semibold text-ink">开始计算</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              表单和结果会放在这里。运算全部在浏览器里完成，输入的数字不会发到服务器。
-            </p>
+      <PageShell after={
+        <>
+          <section aria-labelledby="worked-example" className="max-w-3xl text-base leading-7 text-muted">
+            <h2 id="worked-example" className="text-xl font-semibold text-ink">{guide.question}</h2>
+            <p className="mt-3">{guide.example}</p>
+            {guide.details.map(([question, answer]) => (
+              <div key={question} className="mt-6">
+                <h3 className="font-semibold text-ink">{question}</h3>
+                <p className="mt-1">{answer}</p>
+              </div>
+            ))}
+            <div className="mt-5 flex flex-wrap gap-x-3 border-t border-line pt-3 text-sm">
+              <span>参考资料</span>
+              {guide.sources.map(([title, url]) => (
+                <a key={url} href={url} className="text-cinnabar underline underline-offset-4">{title}</a>
+              ))}
+            </div>
           </section>
+          <RelatedCalculators slug={tool.slug} />
+        </>
+      }>
+        <article>
+          <nav aria-label="面包屑" id="breadcrumbs" className="text-sm text-muted">
+            <Link href="/" className="hover:text-cinnabar">首页</Link>
+            <span aria-hidden="true" className="px-2">/</span>
+            <span aria-current="page">{tool.name}</span>
+          </nav>
+          <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{tool.name}</h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-muted">{tool.description}</p>
+          <div id="calculator" className="scroll-mt-20">{children}</div>
         </article>
       </PageShell>
     </main>
